@@ -1,17 +1,21 @@
-# Configuração do Fly.io — https://fly.io
-# Uso: empurre o projeto para o GitHub, selecione no Fly e ele usa este arquivo.
-app = "chat-ia"
+# fly.toml app configuration file generated for chat-ia-01 on 2026-08-09T06:41:16Z
+#
+# See https://fly.io/docs/reference/configuration/ for information about how to use this file.
+#
+
+app = 'chat-ia-01'
+primary_region = 'ams'
 
 [build]
-  # Usa o Dockerfile incluído (Node 20, sem dependências)
 
 [http_service]
-  internal_port = 3000
+  internal_port = 8080
   force_https = true
-  auto_stop_machines = "stop"
+  auto_stop_machines = 'stop'
   auto_start_machines = true
 
 [[vm]]
-  memory = "256mb"
-  cpu_kind = "shared"
+  memory = '256mb'
+  cpu_kind = 'shared'
   cpus = 1
+  memory_mb = 256
