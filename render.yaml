@@ -1,0 +1,19 @@
+# Deploy do Chat IA no Render (grátis para começar)
+# Como usar: no Render (https://render.com), New → Blueprint → selecione este
+# repositório. O Render lê este arquivo e sobe o servidor automaticamente.
+#
+# Depois de criado, adicione as variáveis de ambiente no painel do serviço:
+#   API_KEY  = sua chave de API (obrigatório para o app funcionar para todos)
+#   PROVIDER = groq | openai | gemini | anthropic | openrouter | custom
+#   MODEL    = modelo padrão (ex.: llama-3.3-70b-versatile)
+services:
+  - type: web
+    name: chat-ia
+    runtime: node
+    plan: free
+    buildCommand: ""
+    startCommand: node server.js
+    healthCheckPath: /
+    envVars:
+      - key: PORT
+        value: 10000

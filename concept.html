@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Conceito de Interface — Chat IA Pro</title>
+<style>
+:root {
+  --bg: #0a0b0f;
+  --bg-2: #101218;
+  --panel: rgba(255,255,255,0.055);
+  --panel-2: rgba(255,255,255,0.09);
+  --border: rgba(255,255,255,0.1);
+  --text: #f2f3f7;
+  --text-2: #a3a7b4;
+  --text-3: #6b7080;
+  --accent: #10a37f;
+  --accent-2: #22d3ee;
+  --violet: #8b5cf6;
+  --grad: linear-gradient(135deg, #10a37f 0%, #22d3ee 100%);
+  --grad-v: linear-gradient(135deg, #8b5cf6, #22d3ee);
+  --shadow: 0 20px 60px rgba(0,0,0,.5);
+  --radius: 18px;
+}
+[data-theme="light"] {
+  --bg: #f6f7fb;
+  --bg-2: #ffffff;
+  --panel: rgba(255,255,255,0.8);
+  --panel-2: rgba(0,0,0,0.05);
+  --border: rgba(15,20,35,0.1);
+  --text: #131722;
+  --text-2: #4d5468;
+  --text-3: #8a90a3;
+  --shadow: 0 20px 60px rgba(40,60,120,.14);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: var(--bg); color: var(--text);
+  overflow-x: hidden;
+  transition: background .3s, color .3s;
+}
+button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+.hidden { display: none !important; }
+
+/* ===== Blobs decorativos ===== */
+.blob {
+  position: fixed; border-radius: 50%; filter: blur(90px); opacity: .35;
+  z-index: 0; pointer-events: none; animation: drift 14s ease-in-out infinite alternate;
+}
+.blob-1 { width: 480px; height: 480px; top: -140px; left: -120px; background: #10a37f; }
+.blob-2 { width: 420px; height: 420px; top: 30%; right: -160px; background: #8b5cf6; animation-delay: -4s; }
+.blob-3 { width: 380px; height: 380px; bottom: -160px; left: 30%; background: #0ea5e9; animation-delay: -8s; }
+@keyframes drift {
+  from { transform: translate(0,0) scale(1); }
+  to { transform: translate(40px, -30px) scale(1.12); }
+}
+
+.wrap { position: relative; z-index: 1; max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+/* ===== Hero ===== */
+.hero { padding: 84px 0 48px; text-align: center; }
+.badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 8px 16px; border-radius: 999px;
+  background: var(--panel); border: 1px solid var(--border);
+  font-size: 13px; color: var(--text-2); backdrop-filter: blur(8px);
+  animation: fadeUp .6s ease both;
+}
+.badge .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--grad); box-shadow: 0 0 10px var(--accent); }
+.hero h1 {
+  font-size: clamp(34px, 6vw, 58px); font-weight: 750; letter-spacing: -1.5px;
+  margin: 22px auto 16px; max-width: 720px; line-height: 1.08;
+  animation: fadeUp .6s .08s ease both;
+}
+.hero h1 .grad-text { background: var(--grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.hero h1 .v-text { background: var(--grad-v); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.hero p { font-size: 17px; color: var(--text-2); max-width: 560px; margin: 0 auto 30px; line-height: 1.6; animation: fadeUp .6s .16s ease both; }
+.hero-ctas { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; animation: fadeUp .6s .24s ease both; }
+.btn {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 14px 26px; border-radius: 14px; font-size: 15px; font-weight: 600;
+  transition: transform .15s, box-shadow .15s, background .15s;
+}
+.btn-primary { background: var(--grad); color: #fff; box-shadow: 0 10px 30px rgba(16,163,127,.35); }
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 38px rgba(16,163,127,.45); }
+.btn-ghost { background: var(--panel); border: 1px solid var(--border); color: var(--text); backdrop-filter: blur(8px); }
+.btn-ghost:hover { background: var(--panel-2); transform: translateY(-2px); }
+.hero-stats { display: flex; gap: 34px; justify-content: center; margin-top: 44px; flex-wrap: wrap; animation: fadeUp .6s .32s ease both; }
+.stat { text-align: center; }
+.stat b { display: block; font-size: 22px; font-weight: 700; }
+.stat span { font-size: 13px; color: var(--text-3); }
+
+@keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+/* ===== Features ===== */
+.features { padding: 40px 0 70px; }
+.features h2 { text-align: center; font-size: 28px; letter-spacing: -.5px; margin-bottom: 8px; }
+.features .sub { text-align: center; color: var(--text-2); margin-bottom: 36px; font-size: 15px; }
+.grid-feat { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.feat {
+  background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 22px; backdrop-filter: blur(8px);
+  transition: transform .2s, border-color .2s;
+}
+.feat:hover { transform: translateY(-4px); border-color: rgba(16,163,127,.5); }
+.feat .ico {
+  width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+  background: var(--grad); color: #fff; margin-bottom: 14px; font-size: 19px;
+}
+.feat:nth-child(even) .ico { background: var(--grad-v); }
+.feat h3 { font-size: 16px; margin-bottom: 6px; }
+.feat p { font-size: 13.5px; color: var(--text-2); line-height: 1.55; }
+
+/* ===== Mockup do chat ===== */
+.mock-section { padding: 20px 0 90px; }
+.mock-section h2 { text-align: center; font-size: 28px; letter-spacing: -.5px; margin-bottom: 8px; }
+.mock-section .sub { text-align: center; color: var(--text-2); margin-bottom: 34px; font-size: 15px; }
+.mockup {
+  background: var(--bg-2); border: 1px solid var(--border); border-radius: 24px;
+  box-shadow: var(--shadow); overflow: hidden; display: flex;
+  height: 640px; max-width: 1080px; margin: 0 auto;
+}
+/* sidebar */
+.mock-side {
+  width: 262px; min-width: 262px; border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; background: var(--panel);
+  backdrop-filter: blur(10px);
+}
+.brand { display: flex; align-items: center; gap: 10px; padding: 16px 16px 12px; }
+.brand-logo {
+  width: 34px; height: 34px; border-radius: 10px; background: var(--grad);
+  display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 18px rgba(16,163,127,.4);
+}
+.brand b { font-size: 15.5px; letter-spacing: -.3px; }
+.search {
+  margin: 6px 14px 10px; padding: 9px 12px; display: flex; align-items: center; gap: 8px;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+  color: var(--text-3); font-size: 13px;
+}
+.search kbd { margin-left: auto; font-size: 10.5px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 5px; padding: 2px 6px; color: var(--text-3); }
+.btn-new {
+  margin: 0 14px 12px; padding: 11px; border-radius: 12px; background: var(--grad);
+  color: #fff; font-weight: 600; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 8px;
+  box-shadow: 0 8px 22px rgba(16,163,127,.3); transition: transform .15s;
+}
+.btn-new:hover { transform: translateY(-1px); }
+.conv-groups { flex: 1; overflow: hidden; padding: 0 10px 10px; }
+.conv-group-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--text-3); padding: 12px 10px 6px; }
+.conv {
+  display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 10px;
+  font-size: 13.5px; color: var(--text-2); transition: background .15s;
+}
+.conv:hover { background: var(--panel-2); color: var(--text); }
+.conv.active { background: var(--panel-2); color: var(--text); }
+.conv .c-ico { font-size: 14px; opacity: .8; }
+.conv .c-txt { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.conv .c-pin { font-size: 11px; opacity: .7; }
+.mock-user { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-top: 1px solid var(--border); }
+.avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--grad); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 13px; font-weight: 700; }
+.mock-user .u-info { flex: 1; line-height: 1.25; }
+.mock-user .u-info b { font-size: 13px; display: block; }
+.mock-user .u-info span { font-size: 11.5px; color: var(--text-3); }
+.icon-btn { padding: 7px; border-radius: 9px; color: var(--text-2); display: flex; }
+.icon-btn:hover { background: var(--panel-2); color: var(--text); }
+
+/* main do mockup */
+.mock-main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.mock-head {
+  display: flex; align-items: center; gap: 10px; padding: 12px 18px;
+  border-bottom: 1px solid var(--border);
+}
+.model-chip {
+  display: flex; align-items: center; gap: 8px; padding: 7px 13px; border-radius: 999px;
+  background: var(--panel); border: 1px solid var(--border); font-size: 13px; font-weight: 550;
+  color: var(--text-2); transition: border-color .15s;
+}
+.model-chip:hover { border-color: rgba(16,163,127,.5); color: var(--text); }
+.model-chip .m-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+.mock-head .spacer { flex: 1; }
+.status-online { font-size: 12px; color: var(--text-3); display: flex; align-items: center; gap: 6px; }
+.status-online .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+
+.mock-msgs { flex: 1; overflow: hidden; padding: 22px 26px; display: flex; flex-direction: column; gap: 18px; }
+.msg { display: flex; gap: 12px; animation: fadeUp .45s ease both; }
+.msg.user { justify-content: flex-end; }
+.msg .m-avatar {
+  width: 30px; height: 30px; border-radius: 9px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700;
+}
+.msg.user .m-avatar { order: 2; background: var(--grad); color: #fff; }
+.msg.ai .m-avatar { background: rgba(16,163,127,.15); color: var(--accent); }
+.bubble {
+  max-width: 78%; padding: 13px 16px; border-radius: 16px; font-size: 14px; line-height: 1.6;
+}
+.msg.user .bubble {
+  background: var(--grad); color: #fff; border-bottom-right-radius: 5px;
+  box-shadow: 0 8px 20px rgba(16,163,127,.25);
+}
+.msg.ai .bubble { background: var(--panel); border: 1px solid var(--border); border-bottom-left-radius: 5px; backdrop-filter: blur(6px); }
+.bubble p { margin-bottom: 8px; }
+.bubble p:last-child { margin-bottom: 0; }
+.bubble code {
+  font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px;
+  background: var(--panel-2); padding: 1.5px 6px; border-radius: 5px;
+}
+.code-block { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; margin: 10px 0; overflow: hidden; }
+.code-head { display: flex; justify-content: space-between; align-items: center; padding: 7px 13px; font-size: 11.5px; color: var(--text-3); background: var(--panel-2); }
+.code-head button { display: flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--text-2); padding: 3px 8px; border-radius: 6px; }
+.code-head button:hover { background: var(--panel); color: var(--text); }
+.code-body { padding: 12px 14px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px; line-height: 1.6; color: #9ed7c5; white-space: pre-wrap; }
+[data-theme="light"] .code-body { color: #0e7a5f; }
+.msg-actions { display: flex; gap: 4px; margin-top: 9px; }
+.msg-actions button { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-3); padding: 5px 9px; border-radius: 8px; }
+.msg-actions button:hover { background: var(--panel-2); color: var(--text); }
+
+.suggestions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.chip {
+  padding: 8px 14px; border-radius: 999px; font-size: 12.5px; color: var(--text-2);
+  background: var(--panel); border: 1px solid var(--border); transition: all .15s;
+}
+.chip:hover { border-color: var(--accent); color: var(--text); transform: translateY(-1px); }
+
+.typing { display: inline-flex; gap: 4px; padding: 4px 2px; }
+.typing span { width: 7px; height: 7px; border-radius: 50%; background: var(--text-3); animation: tb 1.2s infinite; }
+.typing span:nth-child(2) { animation-delay: .15s; } .typing span:nth-child(3) { animation-delay: .3s; }
+@keyframes tb { 0%,60%,100% { transform: translateY(0); opacity: .4; } 30% { transform: translateY(-4px); opacity: 1; } }
+.caret { display: inline-block; width: 7px; height: 14px; background: var(--accent); border-radius: 2px; vertical-align: -2px; margin-left: 2px; animation: blink .9s infinite; }
+@keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0; } }
+
+/* composer */
+.mock-composer { padding: 12px 18px 16px; }
+.composer-box {
+  display: flex; align-items: flex-end; gap: 8px; padding: 10px 10px 10px 14px;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 18px;
+  backdrop-filter: blur(12px); box-shadow: 0 10px 30px rgba(0,0,0,.25);
+  transition: border-color .2s, box-shadow .2s;
+}
+.composer-box:focus-within { border-color: rgba(16,163,127,.6); box-shadow: 0 0 0 4px rgba(16,163,127,.12); }
+.composer-box .placeholder { flex: 1; padding: 7px 0; color: var(--text-3); font-size: 14.5px; }
+.composer-box .tool { padding: 8px; border-radius: 10px; color: var(--text-2); display: flex; transition: background .15s, color .15s; }
+.composer-box .tool:hover { background: var(--panel-2); color: var(--text); }
+.composer-box .send {
+  width: 38px; height: 38px; border-radius: 12px; background: var(--grad); color: #fff;
+  display: flex; align-items: center; justify-content: center; transition: transform .15s, box-shadow .15s;
+  box-shadow: 0 6px 16px rgba(16,163,127,.35);
+}
+.composer-box .send:hover { transform: translateY(-1px); }
+.hint { text-align: center; font-size: 11.5px; color: var(--text-3); margin-top: 10px; }
+
+/* footer */
+.foot { text-align: center; padding: 26px 0 60px; color: var(--text-3); font-size: 13px; border-top: 1px solid var(--border); }
+
+/* theme toggle fixed */
+.theme-fab {
+  position: fixed; top: 18px; right: 18px; z-index: 50;
+  width: 44px; height: 44px; border-radius: 14px;
+  background: var(--panel); border: 1px solid var(--border); backdrop-filter: blur(10px);
+  display: flex; align-items: center; justify-content: center; color: var(--text-2); font-size: 18px;
+  box-shadow: var(--shadow); transition: transform .15s;
+}
+.theme-fab:hover { transform: rotate(15deg) scale(1.06); }
+
+@media (max-width: 860px) {
+  .mockup { flex-direction: column; height: auto; }
+  .mock-side { width: 100%; min-width: 0; border-right: none; border-bottom: 1px solid var(--border); max-height: 220px; }
+  .mock-msgs { padding: 16px; }
+  .bubble { max-width: 92%; }
+  .hero { padding-top: 64px; }
+}
+</style>
+</head>
+<body data-theme="dark">
+<div class="blob blob-1"></div><div class="blob blob-2"></div><div class="blob blob-3"></div>
+
+<button class="theme-fab" id="theme-fab" title="Alternar tema">🌙</button>
+
+<!-- ================= HERO / LANDING ================= -->
+<header class="hero">
+  <div class="wrap">
+    <span class="badge"><span class="dot"></span> Seu assistente de IA, com a SUA chave — sem assinatura</span>
+    <h1>Conversas inteligentes<br/>com uma <span class="grad-text">interface de outro nível</span> <span class="v-text">✦</span></h1>
+    <p>Este é o conceito da nova cara do seu Chat IA: landing page de apresentação, chat com voz, imagens, sugestões de continuação, busca no histórico e muito mais.</p>
+    <div class="hero-ctas">
+      <a class="btn btn-primary" href="#mockup">👀 Ver o novo chat</a>
+      <a class="btn btn-ghost" href="#features">✨ Funcionalidades</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><b>6</b><span>provedores de IA</span></div>
+      <div class="stat"><b>100%</b><span>privado (chave no seu PC)</span></div>
+      <div class="stat"><b>0</b><span>custo fixo de assinatura</span></div>
+      <div class="stat"><b>⚡</b><span>respostas em tempo real</span></div>
+    </div>
+  </div>
+</header>
+
+<!-- ================= FEATURES ================= -->
+<section class="features" id="features">
+  <div class="wrap">
+    <h2>O que dá pra adicionar</h2>
+    <p class="sub">Ideias organizadas da mais rápida para a mais avançada</p>
+    <div class="grid-feat">
+      <div class="feat"><div class="ico">🎤</div><h3>Voz nas duas direções</h3><p>Dite sua mensagem e ouça as respostas em voz alta (funciona no navegador, sem custo).</p></div>
+      <div class="feat"><div class="ico">🖼️</div><h3>Enviar imagens</h3><p>Cole ou anexe uma foto e pergunte sobre ela — os modelos com visão respondem.</p></div>
+      <div class="feat"><div class="ico">💡</div><h3>Chips de sugestão</h3><p>Após cada resposta, aparecem 3 sugestões de continuação: "Resuma", "Dê exemplos"...</p></div>
+      <div class="feat"><div class="ico">🔍</div><h3>Busca no histórico</h3><p>Ctrl+K abre a paleta de busca em todas as conversas salvas.</p></div>
+      <div class="feat"><div class="ico">📎</div><h3>Composer completo</h3><p>Anexo, voz, seletor de modelo visível no topo e status "gerando..." animado.</p></div>
+      <div class="feat"><div class="ico">📱</div><h3>PWA instalável</h3><p>Vira um app de verdade no celular, com ícone e tela inicial — antes mesmo das lojas.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MOCKUP DO CHAT ================= -->
+<section class="mock-section" id="mockup">
+  <div class="wrap">
+    <h2>Nova cara do chat</h2>
+    <p class="sub">Mockup visual (estático) — dá pra implementar tudo isso no seu site</p>
+
+    <div class="mockup">
+      <!-- Sidebar -->
+      <aside class="mock-side">
+        <div class="brand">
+          <div class="brand-logo"><svg viewBox="0 0 24 24" width="19" height="19"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#10a37f"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs><path fill="#fff" d="M12 2l2.1 5.6L20 9.7l-4.3 3.6.9 6.1L12 16.4 7.4 19.4l.9-6.1L4 9.7l5.9-2.1z"/></svg></div>
+          <b>Chat IA <span style="font-weight:400;color:var(--text-3)">Pro</span></b>
+        </div>
+        <div class="search">🔍 Buscar conversas <kbd>Ctrl K</kbd></div>
+        <button class="btn-new">＋ Nova conversa</button>
+        <div class="conv-groups">
+          <div class="conv-group-label">Fixadas</div>
+          <div class="conv active"><span class="c-ico">📌</span><span class="c-txt">Planejamento do app p/ lojas</span><span class="c-pin">✦</span></div>
+          <div class="conv-group-label">Hoje</div>
+          <div class="conv"><span class="c-ico">💬</span><span class="c-txt">Ideias de interface top</span></div>
+          <div class="conv"><span class="c-ico">🐍</span><span class="c-txt">Bug no código Python</span></div>
+          <div class="conv-group-label">Ontem</div>
+          <div class="conv"><span class="c-ico">✉️</span><span class="c-txt">E-mail profissional p/ chefe</span></div>
+          <div class="conv"><span class="c-ico">🍳</span><span class="c-txt">Receita de jantar rápido</span></div>
+          <div class="conv-group-label">Anteriores</div>
+          <div class="conv"><span class="c-ico">🌎</span><span class="c-txt">Tradução de documento</span></div>
+        </div>
+        <div class="mock-user">
+          <div class="avatar">VC</div>
+          <div class="u-info"><b>Você</b><span>Plano: Chave própria</span></div>
+          <button class="icon-btn">⚙️</button>
+        </div>
+      </aside>
+
+      <!-- Main -->
+      <main class="mock-main">
+        <div class="mock-head">
+          <span class="model-chip"><span class="m-dot"></span> Gemini 2.5 Flash ▾</span>
+          <span class="status-online"><span class="dot"></span> Conectado</span>
+          <span class="spacer"></span>
+          <button class="icon-btn" style="font-size:15px">🌙</button>
+          <div class="avatar" style="width:30px;height:30px;font-size:12px">VC</div>
+        </div>
+
+        <div class="mock-msgs">
+          <!-- mensagem do usuário -->
+          <div class="msg user">
+            <div class="bubble">Quero deixar meu site de IA com uma cara profissional. Que ideias você me dá?</div>
+            <div class="m-avatar">VC</div>
+          </div>
+
+          <!-- resposta com markdown + código -->
+          <div class="msg ai">
+            <div class="m-avatar">
+              <svg viewBox="0 0 24 24" width="16" height="16"><path fill="#10a37f" d="M12 2l2.1 5.6L20 9.7l-4.3 3.6.9 6.1L12 16.4 7.4 19.4l.9-6.1L4 9.7l5.9-2.1z"/></svg>
+            </div>
+            <div style="flex:1;min-width:0">
+              <div class="bubble">
+                <p>Ótima ideia! Recomendo começar pelos <strong>quick wins</strong> que mudam a percepção do app em horas:</p>
+                <p>1. <strong>Chips de sugestão</strong> após cada resposta<br/>
+                2. <strong>Composer com voz e anexo</strong><br/>
+                3. <strong>Busca no histórico</strong> (Ctrl+K)</p>
+                <div class="code-block">
+                  <div class="code-head"><span>javascript</span><button>⧉ Copiar</button></div>
+                  <div class="code-body">// Exemplo: sugestões após a resposta
+const chips = ['Resuma isso', 'Dê exemplos', 'Continue'];
+chips.forEach(c =&gt; renderChip(c));</div>
+                </div>
+                <p>Quer que eu detalhe algum desses? 😊</p>
+              </div>
+              <div class="msg-actions">
+                <button>⧉ Copiar</button><button>👍</button><button>👎</button><button>↻ Regenerar</button><button>🔊 Ouvir</button>
+              </div>
+              <div class="suggestions">
+                <button class="chip">💡 Resuma isso</button>
+                <button class="chip">📝 Dê exemplos práticos</button>
+                <button class="chip">🚀 Continue com mais ideias</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- segunda pergunta + streaming -->
+          <div class="msg user">
+            <div class="bubble">Pode detalhar o passo a passo para publicar nas lojas?</div>
+            <div class="m-avatar">VC</div>
+          </div>
+          <div class="msg ai">
+            <div class="m-avatar">
+              <svg viewBox="0 0 24 24" width="16" height="16"><path fill="#10a37f" d="M12 2l2.1 5.6L20 9.7l-4.3 3.6.9 6.1L12 16.4 7.4 19.4l.9-6.1L4 9.7l5.9-2.1z"/></svg>
+            </div>
+            <div style="flex:1;min-width:0">
+              <div class="bubble"><span id="typed"></span><span class="caret" id="caret"></span></div>
+              <div class="msg-actions"><button>⧉ Copiar</button><button>🔊 Ouvir</button></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- composer -->
+        <div class="mock-composer">
+          <div class="composer-box">
+            <div class="placeholder">Mande uma mensagem para a IA...</div>
+            <button class="tool" title="Anexar imagem">📎</button>
+            <button class="tool" title="Falar">🎤</button>
+            <button class="send" title="Enviar">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+            </button>
+          </div>
+          <p class="hint">A IA pode cometer erros. Sua chave e conversas ficam no seu dispositivo.</p>
+        </div>
+      </main>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">Conceito visual — Chat IA Pro · feito para inspirar a próxima versão do seu site ✦</footer>
+
+<script>
+const fab = document.getElementById('theme-fab');
+function setTheme(t) {
+  document.body.setAttribute('data-theme', t);
+  fab.textContent = t === 'dark' ? '🌙' : '☀️';
+}
+fab.addEventListener('click', () => {
+  const cur = document.body.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  setTheme(cur);
+});
+// efeito de streaming no mockup
+const TEXT = 'Claro! O caminho mais rápido é: 1️⃣ empacotar com Capacitor, 2️⃣ criar contas de desenvolvedor (Play: US$ 25 única, Apple: US$ 99/ano) e 3️⃣ publicar com ícones, screenshots e política de privacidade. Quer o passo a passo completo?';
+const el = document.getElementById('typed');
+let i = 0;
+(function type() {
+  if (i <= TEXT.length) {
+    el.textContent = TEXT.slice(0, i);
+    i += 2;
+    setTimeout(type, 16);
+  } else {
+    document.getElementById('caret').classList.add('hidden');
+  }
+})();
+</script>
+</body>
+</html>

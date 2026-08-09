@@ -1,0 +1,10 @@
+{
+  "name": "chatgpt-clone",
+  "version": "1.0.0",
+  "description": "Clone do ChatGPT — chat com IA real usando sua própria chave de API",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "license": "MIT"
+}

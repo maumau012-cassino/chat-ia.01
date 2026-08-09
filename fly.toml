@@ -1,0 +1,17 @@
+# Configuração do Fly.io — https://fly.io
+# Uso: empurre o projeto para o GitHub, selecione no Fly e ele usa este arquivo.
+app = "chat-ia"
+
+[build]
+  # Usa o Dockerfile incluído (Node 20, sem dependências)
+
+[http_service]
+  internal_port = 3000
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+
+[[vm]]
+  memory = "256mb"
+  cpu_kind = "shared"
+  cpus = 1
